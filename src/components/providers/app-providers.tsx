@@ -5,7 +5,9 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { useCallback, useState, type ReactNode } from "react";
 import { MswInit } from "./msw-init";
 
-const isMockingEnabled = process.env.NEXT_PUBLIC_API_MOCKING === "on";
+const isMockingEnabled =
+  process.env.NEXT_PUBLIC_API_MOCKING === "on" ||
+  (!process.env.NEXT_PUBLIC_API_URL && process.env.NEXT_PUBLIC_API_MOCKING !== "off");
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(

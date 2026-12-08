@@ -60,7 +60,13 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     try {
       json = JSON.parse(text);
     } catch {
-      json = { code: "INVALID_JSON", message: text };
+      const isHtml = text.trimStart().startsWith("<");
+      json = {
+        code: `HTTP_${res.status}`,
+        message: isHtml
+          ? `Server returned ${res.status} (${res.statusText || "Error"}). Check that the API server is running.`
+          : text,
+      };
     }
   }
 
