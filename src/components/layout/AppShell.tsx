@@ -118,7 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const { user, organization, tenant } = session;
 
-  if (tenant.billing_status === "suspended" && user.role !== "BOMA_TEAM" && user.role !== "OPERATOR") {
+  if (tenant?.billing_status === "suspended" && user.role !== "BOMA_TEAM" && user.role !== "OPERATOR") {
     router.replace("/suspended");
     return null;
   }
@@ -137,7 +137,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <div className="leading-tight">
             <p className="text-sm font-semibold tracking-tight text-white">TrustedBid</p>
-            <p className="text-[11px] text-slate-400 truncate max-w-[145px]">{tenant.name}</p>
+            <p className="text-[11px] text-slate-400 truncate max-w-[145px]">{tenant?.name ?? ""}</p>
           </div>
         </div>
         <button
@@ -187,7 +187,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <p className="text-xs font-medium text-white truncate">
             {user.first_name} {user.last_name}
           </p>
-          <p className="text-[11px] text-slate-400 truncate">{organization.name}</p>
+          <p className="text-[11px] text-slate-400 truncate">
+            {organization?.name ?? (user as { organization_name?: string }).organization_name ?? ""}
+          </p>
         </div>
         <button
           type="button"
@@ -213,7 +215,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       ) : null}
 
       <div className="flex-1 flex flex-col min-w-0">
-        {tenant.billing_status === "past_due" ? (
+        {tenant?.billing_status === "past_due" ? (
           <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900 flex items-center justify-between">
             <span>
               Chapter subscription is <strong>Past Due</strong>. Update payment method to avoid suspension.
@@ -250,9 +252,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <span className="hidden sm:inline-flex items-center rounded-full bg-teal-50 px-3 py-1 text-[11px] font-medium text-teal-700 ring-1 ring-teal-600/15">
-              {tenant.name}
-            </span>
+            {tenant?.name ? (
+              <span className="hidden sm:inline-flex items-center rounded-full bg-teal-50 px-3 py-1 text-[11px] font-medium text-teal-700 ring-1 ring-teal-600/15">
+                {tenant.name}
+              </span>
+            ) : null}
             <div className="flex items-center gap-2 rounded-full bg-slate-100/90 pl-1.5 pr-3 py-1">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0F3D6E] text-[10px] font-semibold text-white">
                 {initials}
