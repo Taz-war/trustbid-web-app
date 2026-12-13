@@ -65,7 +65,7 @@ export const rfpFormInputSchema = z.object({
   open_budget: z.boolean().default(false),
   budget_min: z.number().nonnegative().nullable().optional(),
   budget_max: z.number().nonnegative().nullable().optional(),
-  union_pref: unionPrefSchema.default("none"),
+  union_pref: unionPrefSchema.default("no_preference"),
   site_visit_required: z.boolean().default(false),
   site_visit_at: z.string().nullable().optional(),
   contact_user_id: uuidSchema,

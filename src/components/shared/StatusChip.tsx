@@ -21,9 +21,11 @@ interface StatusChipProps {
 }
 
 export function StatusChip({ status, label, className }: StatusChipProps) {
-  const key = (status.toLowerCase() as ChipVariant) in VARIANT_STYLES ? (status.toLowerCase() as ChipVariant) : "draft";
+  const safeStatus = status ?? "";
+  const lower = safeStatus.toLowerCase();
+  const key = (lower as ChipVariant) in VARIANT_STYLES ? (lower as ChipVariant) : "draft";
   const style = VARIANT_STYLES[key];
-  const display = label ?? style.label ?? status.charAt(0).toUpperCase() + status.slice(1).replace(/_/g, " ");
+  const display = label ?? style.label ?? (safeStatus ? safeStatus.charAt(0).toUpperCase() + safeStatus.slice(1).replace(/_/g, " ") : "Unknown");
 
   return (
     <span

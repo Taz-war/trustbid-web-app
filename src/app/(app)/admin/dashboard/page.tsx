@@ -18,7 +18,13 @@ export default function AdminDashboardPage() {
     return <div className="p-8 text-sm text-muted-foreground">Loading chapter dashboard...</div>;
   }
 
-  const { metrics, top_companies, top_services, recent_activity, engagement_chart } = data;
+  const {
+    metrics = {} as AdminDashboardResponse["metrics"],
+    top_companies = [],
+    top_services = [],
+    recent_activity = [],
+    engagement_chart = [],
+  } = data;
   const maxChartVal = Math.max(
     1,
     ...engagement_chart.flatMap((d) => [d.rfps, d.bids])
@@ -32,21 +38,21 @@ export default function AdminDashboardPage() {
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricTile label="Active PMs (90d)" value={metrics.active_pms_90d} />
-        <MetricTile label="Active Vendors (90d)" value={metrics.active_vendors_90d} />
+        <MetricTile label="Active PMs (90d)" value={metrics?.active_pms_90d ?? 0} />
+        <MetricTile label="Active Vendors (90d)" value={metrics?.active_vendors_90d ?? 0} />
         <MetricTile
           label="RFPs Posted"
-          value={metrics.rfps_ytd}
-          subLabel={`${metrics.rfps_mtd} month-to-date`}
+          value={metrics?.rfps_ytd ?? 0}
+          subLabel={`${metrics?.rfps_mtd ?? 0} month-to-date`}
         />
         <MetricTile
           label="Bids Submitted"
-          value={metrics.bids_ytd}
-          subLabel={`${metrics.bids_mtd} month-to-date`}
+          value={metrics?.bids_ytd ?? 0}
+          subLabel={`${metrics?.bids_mtd ?? 0} month-to-date`}
         />
         <MetricTile
           label="Bid Response Rate"
-          value={`${Math.round(metrics.bid_response_rate_90d * 100)}%`}
+          value={`${Math.round((metrics?.bid_response_rate_90d ?? 0) * 100)}%`}
           subLabel="Rolling 90 days"
         />
         <MetricTile

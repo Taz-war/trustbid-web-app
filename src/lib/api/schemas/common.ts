@@ -18,7 +18,7 @@ export type BillingStatus = z.infer<typeof billingStatusSchema>;
 export const rfpStatusSchema = z.enum(["draft", "active", "closed", "cancelled"]);
 export type RfpStatus = z.infer<typeof rfpStatusSchema>;
 
-export const unionPrefSchema = z.enum(["union", "non", "none"]);
+export const unionPrefSchema = z.enum(["union_only", "non_union", "no_preference"]);
 export type UnionPref = z.infer<typeof unionPrefSchema>;
 
 export const bidStatusSchema = z.enum(["submitted", "awarded", "not_selected"]);

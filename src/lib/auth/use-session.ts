@@ -75,9 +75,10 @@ export function useLogout() {
       await apiClient.post("/api/v1/auth/logout");
       return role;
     },
-    onSuccess: (role) => {
+    onSettled: (_data, _error, role) => {
       qc.setQueryData(SESSION_QUERY_KEY, null);
-      router.push(role ? getRoleLoginPath(role) : "/pm/login");
+      qc.removeQueries({ queryKey: SESSION_QUERY_KEY });
+      router.replace(role ? getRoleLoginPath(role) : "/pm/login");
     },
   });
 }

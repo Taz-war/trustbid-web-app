@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Users, X } from "lucide-react";
 import { apiClient } from "@/lib/api/client";
@@ -53,8 +53,8 @@ export function RfpFormDrawer({ open, onOpenChange, existingRfp, onSaved }: RfpF
   const [openBudget, setOpenBudget] = useState(existingRfp?.open_budget ?? false);
   const [budgetMin, setBudgetMin] = useState(existingRfp?.budget_min?.toString() ?? "");
   const [budgetMax, setBudgetMax] = useState(existingRfp?.budget_max?.toString() ?? "");
-  const [unionPref, setUnionPref] = useState<"union" | "non" | "none">(
-    existingRfp?.union_pref ?? "none"
+  const [unionPref, setUnionPref] = useState<"union_only" | "non_union" | "no_preference">(
+    (existingRfp?.union_pref as "union_only" | "non_union" | "no_preference") ?? "no_preference"
   );
   const [siteVisitRequired, setSiteVisitRequired] = useState(
     existingRfp?.site_visit_required ?? false
@@ -66,10 +66,41 @@ export function RfpFormDrawer({ open, onOpenChange, existingRfp, onSaved }: RfpF
   const [attachments, setAttachments] = useState<Attachment[]>(existingRfp?.attachments ?? []);
   const [tempOwnerId] = useState(() => existingRfp?.id ?? crypto.randomUUID());
 
+  useEffect(() => {
+    if (!open) return;
+    const rfp = existingRfp as (RfpDetail & Record<string, unknown>) | null | undefined;
+    const rawDueDate = (rfp?.due_date ?? rfp?.dueDate) as string | undefined;
+    const rawSiteVisitAt = (rfp?.site_visit_at ?? rfp?.siteVisitAt) as string | undefined;
+    setPropertyId((rfp?.property_id ?? rfp?.propertyId ?? "") as string);
+    setCategoryId((rfp?.category_id ?? rfp?.categoryId ?? "") as string);
+    setTitle((rfp?.title ?? "") as string);
+    setDescriptionHtml((rfp?.description_html ?? rfp?.descriptionHtml ?? "") as string);
+    setDueDate(rawDueDate ? rawDueDate.slice(0, 10) : "");
+    setOpenBudget(Boolean(rfp?.open_budget ?? rfp?.openBudget ?? false));
+    setBudgetMin((rfp?.budget_min ?? rfp?.budgetMin)?.toString() ?? "");
+    setBudgetMax((rfp?.budget_max ?? rfp?.budgetMax)?.toString() ?? "");
+    setUnionPref(
+      ((rfp?.union_pref ?? rfp?.unionPref) as "union_only" | "non_union" | "no_preference") ??
+        "no_preference"
+    );
+    setSiteVisitRequired(Boolean(rfp?.site_visit_required ?? rfp?.siteVisitRequired ?? false));
+    setSiteVisitAt(rawSiteVisitAt ? rawSiteVisitAt.slice(0, 16) : "");
+    setNotes((rfp?.notes ?? "") as string);
+    setAttachments(rfp?.attachments ?? []);
+  }, [open, existingRfp]);
+
   const selectedCategoryId = categoryId || categories[0]?.id || "";
   const matchingVendorsCount = useMemo(() => {
     if (!selectedCategoryId) return 0;
-    return vendors.filter((v) => v.categories.some((c) => c.id === selectedCategoryId)).length;
+    return vendors.filter((v) => {
+      const cats = (v as { categories?: { id: string }[] }).categories;
+      const catIds = (v as { category_ids?: string[] }).category_ids;
+      return (
+        cats?.some((c) => c.id === selectedCategoryId) ||
+        catIds?.includes(selectedCategoryId) ||
+        false
+      );
+    }).length;
   }, [vendors, selectedCategoryId]);
 
   const saveMutation = useMutation({
@@ -97,7 +128,10 @@ export function RfpFormDrawer({ open, onOpenChange, existingRfp, onSaved }: RfpF
         : await apiClient.post<RfpDetail>("/api/v1/pm/rfps", payload);
 
       if (publish && saved.status === "draft") {
-        return apiClient.post<RfpDetail>(`/api/v1/pm/rfps/${saved.id}/publish`);
+        const published = await apiClient.post<Partial<RfpDetail>>(
+          `/api/v1/pm/rfps/${saved.id}/publish`
+        );
+        return { ...saved, ...published };
       }
       return saved;
     },
@@ -212,7 +246,7 @@ export function RfpFormDrawer({ open, onOpenChange, existingRfp, onSaved }: RfpF
             <div className="space-y-1.5">
               <Label>Union Preference</Label>
               <div className="flex items-center gap-4 pt-2 text-sm">
-                {(["union", "non", "none"] as const).map((opt) => (
+                {(["union_only", "non_union", "no_preference"] as const).map((opt) => (
                   <label key={opt} className="flex items-center gap-1.5 cursor-pointer">
                     <input
                       type="radio"
@@ -220,7 +254,7 @@ export function RfpFormDrawer({ open, onOpenChange, existingRfp, onSaved }: RfpF
                       checked={unionPref === opt}
                       onChange={() => setUnionPref(opt)}
                     />
-                    <span>{opt === "union" ? "Union" : opt === "non" ? "Non-union" : "No preference"}</span>
+                    <span>{opt === "union_only" ? "Union" : opt === "non_union" ? "Non-union" : "No preference"}</span>
                   </label>
                 ))}
               </div>

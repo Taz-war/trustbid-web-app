@@ -42,8 +42,8 @@ export function MemberProfileForm({ isVendor = false }: { isVendor?: boolean }) 
     }
   );
 
-  const [description, setDescription] = useState(session?.organization.description ?? "");
-  const [serviceGeo, setServiceGeo] = useState(session?.organization.service_geography ?? "");
+  const [description, setDescription] = useState(session?.organization?.description ?? "");
+  const [serviceGeo, setServiceGeo] = useState(session?.organization?.service_geography ?? "");
   const [selectedCats, setSelectedCats] = useState<string[] | null>(null);
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -121,7 +121,15 @@ export function MemberProfileForm({ isVendor = false }: { isVendor?: boolean }) 
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
             <Label>Company Name (Managed by BOMA Team)</Label>
-            <Input value={session?.organization.name ?? ""} disabled className="bg-zinc-50" />
+            <Input
+              value={
+                session?.organization?.name ??
+                (session?.user as { organization_name?: string })?.organization_name ??
+                ""
+              }
+              disabled
+              className="bg-zinc-50"
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

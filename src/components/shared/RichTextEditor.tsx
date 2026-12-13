@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Bold, Italic, List, ListOrdered } from "lucide-react";
@@ -26,6 +27,12 @@ export function RichTextEditor({ value, onChange }: RichTextEditorProps) {
       },
     },
   });
+
+  useEffect(() => {
+    if (editor && value !== editor.getHTML()) {
+      editor.commands.setContent(value || "", { emitUpdate: false });
+    }
+  }, [editor, value]);
 
   if (!editor) {
     return <div className="h-[180px] rounded-md border border-border bg-card animate-pulse" />;

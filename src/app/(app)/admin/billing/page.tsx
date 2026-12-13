@@ -102,7 +102,7 @@ export default function AdminBillingPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.invoices.map((inv) => (
+              {(data.invoices ?? []).map((inv) => (
                 <TableRow key={inv.id}>
                   <TableCell className="font-mono tabular-nums text-sm">{formatDate(inv.date)}</TableCell>
                   <TableCell className="font-mono tabular-nums text-sm text-right">

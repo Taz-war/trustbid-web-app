@@ -184,7 +184,7 @@ export default function PmRfpDetailPage() {
             <div>
               <p className="text-xs text-muted-foreground">Union Preference</p>
               <p className="font-medium capitalize">
-                {rfp.union_pref === "non" ? "Non-union" : rfp.union_pref}
+                {rfp.union_pref === "non_union" ? "Non-union" : rfp.union_pref === "union_only" ? "Union" : "No preference"}
               </p>
             </div>
             <div>
@@ -193,13 +193,15 @@ export default function PmRfpDetailPage() {
                 {rfp.site_visit_required ? formatDateTime(rfp.site_visit_at) : "Not required"}
               </p>
             </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Contact for Questions</p>
-              <p className="font-medium">
-                {rfp.contact_user.first_name} {rfp.contact_user.last_name}
-              </p>
-              <p className="text-xs text-muted-foreground">{rfp.contact_user.email}</p>
-            </div>
+            {rfp.contact_user ? (
+              <div>
+                <p className="text-xs text-muted-foreground">Contact for Questions</p>
+                <p className="font-medium">
+                  {rfp.contact_user.first_name} {rfp.contact_user.last_name}
+                </p>
+                <p className="text-xs text-muted-foreground">{rfp.contact_user.email}</p>
+              </div>
+            ) : null}
             <div className="pt-3 border-t border-border">
               <p className="text-xs text-muted-foreground mb-1.5">Export Due Date</p>
               <CalendarExport

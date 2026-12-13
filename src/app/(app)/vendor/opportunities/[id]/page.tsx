@@ -133,7 +133,7 @@ export default function VendorOpportunityDetailPage() {
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Union Preference</p>
-              <p className="font-medium capitalize">{rfp.union_pref === "non" ? "Non-union" : rfp.union_pref}</p>
+              <p className="font-medium capitalize">{rfp.union_pref === "non_union" ? "Non-union" : rfp.union_pref === "union_only" ? "Union" : "No preference"}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Site Visit</p>

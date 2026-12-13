@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FileText, Trash2, Upload } from "lucide-react";
+import { apiClient } from "@/lib/api/client";
 import type { Attachment } from "@/lib/api/schemas/entities";
 import type { AttachmentOwnerType } from "@/lib/api/schemas/common";
 
@@ -49,17 +50,13 @@ export function FileUpload({ ownerType, ownerId, value, onChange }: FileUploadPr
         form.append("owner_type", ownerType);
         form.append("owner_id", ownerId);
 
-        const res = await fetch("/api/v1/attachments", {
-          method: "POST",
-          credentials: "include",
-          body: form,
-        });
-        if (!res.ok) {
+        try {
+          const uploaded = await apiClient.post<Attachment>("/api/v1/attachments", form);
+          next.push(uploaded);
+        } catch {
           setError(`Failed to upload ${file.name}.`);
           continue;
         }
-        const uploaded = (await res.json()) as Attachment;
-        next.push(uploaded);
       }
       onChange(next);
     } finally {
@@ -68,7 +65,7 @@ export function FileUpload({ ownerType, ownerId, value, onChange }: FileUploadPr
   };
 
   const handleRemove = async (id: string) => {
-    await fetch(`/api/v1/attachments/${id}`, { method: "DELETE", credentials: "include" });
+    await apiClient.delete(`/api/v1/attachments/${id}`);
     onChange(value.filter((a) => a.id !== id));
   };
 
